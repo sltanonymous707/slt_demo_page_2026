@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Controlling Speech</title>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <style>
+
+        body {
+            font-family: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 1.5;
+            color:#333;
+            background-color:#fff;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            line-height: 1.2;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 40px;  /* 42px */
+            font-weight: 300;
+            letter-spacing: -1px;
+            line-height: 1.1;
+        }
+
+        h2, h3 {
+            font-size: 25px;
+            font-weight: 400;
+        }
+
+/*      
+        @media handheld, only screen and (max-width:480px) {
+            body { padding: 0; }
+        }
+*/
+
+        table {
+            display: block;
+            width: 100%;
+            border-collapse: collapse; /*seperate*/
+            overflow: auto;
+            text-align: center;
+        }
+
+        a{
+            color: #2a7ae2;
+            text-decoration: none;
+        }
+        a:visited{
+            color: #1756a9;
+        }
+        a:hover{
+            color: #333;
+            text-decoration: underline;
+        }
+
+        .audio_smaller {
+            max-width: 400px;  /* 210px */
+        }
+
+        td {
+            padding: 7px 20px; /* 10px of space top/bottom, 20px of space left/right */
+        }
+
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:300,400,700,italic" rel="stylesheet">
+</head>
+
+<body>
+    <h1>Interpreting Content and Speaker Characteristics in Factorised Self-Supervised Subspaces</h1>
+
+    <p style="text-align: center">
+        <a>Authors anonymised for IEEE SLT double blind review process</a>
+    </p>
+
+    <p>
+        Self-supervised speech features encode both content and speaker information.
+        Recent work introduced an SVD-based factorisation that decomposes these features into a shared content matrix capturing temporal variation and speaker-specific transformations capturing static speaker characteristics.
+        However, how information is organised within these components remains unclear.
+        In this paper, we investigate how the dimensions of WavLM-factorised content and speaker subspaces correlate with speech characteristics such as pitch, intensity, and voicing.
+        We find that leading dimensions in the content space primarily capture intensity, higher-order formants, and voicing, while pitch is encoded in a later dimension.
+        In contrast, the highest-variance speaker dimension is strongly associated with pitch and gender, with later dimensions capturing high-frequency variation.
+        Intervention experiments show that manipulating these dimensions enables targeted control of speech characteristics for speech synthesis.
+        Furthermore, modifying the content and speaker representations jointly provides fine-grained control over characteristics such as pitch and intensity.
+    </p>
+
+    <p>For the following demonstrations, we have selected to control the pitch, intensity and F2 formant. This subset of characteristics is chosen only for illustration purposes.</p>
+
+    <h2>Content subspace control</h2>
+    <p>
+        We now demonstrate the result of changing a content dimension of an utterance to control specific speech characteristics.
+        All utterances are from Librispeech's dev-clean and test-clean datasets.
+    </p>
+
+    <h3>Pitch modification (Content dimension 12)</h3>
+
+    <table>
+        <tbody>   
+        <tr>
+            <td></td>
+            <td>Male Speaker</td>
+            <td>Female Speaker</td>
+        </tr>     
+        <tr>
+            <td>3 Standard deviations higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_pitch_3_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_pitch_3_std.wav"></audio>
+            </td>
+        </tr>
+
+        <tr>
+            <td>2 Standard deviation higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_pitch_2_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_pitch_2_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>1 Standard deviation higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_pitch_1_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_pitch_1_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>Original utterance</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_pitch_0_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_pitch_0_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>1 Standard deviation lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_pitch_-1_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_pitch_-1_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>2 Standard deviations lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_pitch_-2_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_pitch_-2_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>3 Standard deviations lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_pitch_-3_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_pitch_-3_std.wav"></audio>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <br>
+
+    <h3>Intensity modification (Content dimension 2)</h3>
+
+    <table>
+        <tbody>
+        <tr>
+            <td></td>
+            <td>Male Speaker</td>
+            <td>Female Speaker</td>
+        </tr>
+        <tr>
+            <td>3 Standard deviations higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_intensity_3_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_intensity_3_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>2 Standard deviation higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_intensity_2_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_intensity_2_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>1 Standard deviation higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_intensity_1_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_intensity_1_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>Original utterance</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_intensity_0_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_intensity_0_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>1 Standard deviation lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_intensity_-1_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_intensity_-1_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>2 Standard deviation lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_intensity_-2_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_intensity_-2_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>3 Standard deviations lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_intensity_-3_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_intensity_-3_std.wav"></audio>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <br>
+
+    <h3>F2 modification (Content dimension 3)</h3>
+
+    <table>
+        <tbody>
+        <tr>
+            <td></td>
+            <td>Male Speaker</td>
+            <td>Female Speaker</td>
+        </tr>
+        <tr>
+            <td>3 Standard deviations higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_F2_3_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_F2_3_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>2 Standard deviation higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_F2_2_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_F2_2_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>1 Standard deviation higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_F2_1_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_F2_1_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>Original utterance</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_F2_0_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_F2_0_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>1 Standard deviation lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_F2_-1_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_F2_-1_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>2 Standard deviation lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_F2_-2_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_F2_-2_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>3 Standard deviations lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/male_F2_-3_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Content_space/female_F2_-3_std.wav"></audio>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Speaker subspace control</h2>
+    <p>
+        We now demonstrate the result of changing a speaker dimension of an utterance to control specific speech characteristics.
+        All utterances are from Librispeech's dev-clean and test-clean datasets.
+    </p>
+
+    <h3>Pitch modification (Speaker dimension 1)</h3>
+
+    <table>
+        <tbody>   
+        <tr>
+            <td></td>
+            <td>Male Speaker</td>
+            <td>Female Speaker</td>
+        </tr>     
+        <tr>
+            <td>3 Standard deviations higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_pitch_3_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_pitch_3_std.wav"></audio>
+            </td>
+        </tr>
+
+        <tr>
+            <td>2 Standard deviation higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_pitch_2_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_pitch_2_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>1 Standard deviation higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_pitch_1_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_pitch_1_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>Original utterance</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_pitch_0_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_pitch_0_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>1 Standard deviation lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_pitch_-1_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_pitch_-1_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>2 Standard deviations lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_pitch_-2_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_pitch_-2_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>3 Standard deviations lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_pitch_-3_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_pitch_-3_std.wav"></audio>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <br>
+
+    <h3>Intensity modification (Speaker dimension 2)</h3>
+
+    <table>
+        <tbody>
+        <tr>
+            <td></td>
+            <td>Male Speaker</td>
+            <td>Female Speaker</td>
+        </tr>
+        <tr>
+            <td>3 Standard deviations higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_intensity_3_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_intensity_3_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>2 Standard deviation higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_intensity_2_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_intensity_2_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>1 Standard deviation higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_intensity_1_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_intensity_1_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>Original utterance</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_intensity_0_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_intensity_0_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>1 Standard deviation lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_intensity_-1_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_intensity_-1_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>2 Standard deviation lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_intensity_-2_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_intensity_-2_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>3 Standard deviations lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_intensity_-3_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_intensity_-3_std.wav"></audio>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <br>
+
+    <h3>F2 modification (Speaker dimension 7)</h3>
+
+    <table>
+        <tbody>
+        <tr>
+            <td></td>
+            <td>Male Speaker</td>
+            <td>Female Speaker</td>
+        </tr>
+        <tr>
+            <td>3 Standard deviations higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_F2_3_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_F2_3_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>2 Standard deviation higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_F2_2_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_F2_2_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>1 Standard deviation higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_F2_1_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_F2_1_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>Original utterance</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_F2_0_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_F2_0_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>1 Standard deviation lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_F2_-1_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_F2_-1_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>2 Standard deviation lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_F2_-2_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_F2_-2_std.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>3 Standard deviations lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/male_F2_-3_std.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Speaker_space/female_F2_-3_std.wav"></audio>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Simultaneous subspace control</h2>
+    <p>
+        We now demonstrate the result of changing the content and speaker dimensions of an utterance in tandem to control specific speech characteristics.
+        Note: This is not an exhaustive list of modifications, only a subset for each characteristic is provided for illustration.
+        All utterances are from Librispeech's dev-clean and test-clean datasets.
+    </p>
+
+    <h3>Pitch modification</h3>
+
+    <table>
+        <tbody>   
+        <tr>
+            <td></td>
+            <td>Male Speaker</td>
+            <td>Female Speaker</td>
+        </tr>    
+        <tr>
+            <td>Original utterance</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/male_pitch_S_0_C_0.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/female_pitch_S_0_C_0.wav"></audio>
+            </td>
+        </tr> 
+        <tr>
+            <td>Content dimension: 2 std higher, Speaker dimension: 1 std higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/male_pitch_S_1_C_2.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/female_pitch_S_1_C_2.wav"></audio>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Content dimension: 1 std higher, Speaker dimension: 2 std lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/male_pitch_S_-2_C_1.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/female_pitch_S_-2_C_1.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>Content dimension: 2 std lower, Speaker dimension: 2 std higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/male_pitch_S_2_C_-2.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/female_pitch_S_2_C_-2.wav"></audio>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <br>
+
+    <h3>Intensity modification</h3>
+
+    <table>
+        <tbody>   
+        <tr>
+            <td></td>
+            <td>Male Speaker</td>
+            <td>Female Speaker</td>
+        </tr>    
+        <tr>
+            <td>Original utterance</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/male_intensity_S_0_C_0.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/female_intensity_S_0_C_0.wav"></audio>
+            </td>
+        </tr>  
+        <tr>
+            <td>Content dimension: 2 std higher, Speaker dimension: 1 std higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/male_intensity_S_1_C_2.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/female_intensity_S_1_C_2.wav"></audio>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Content dimension: 1 std higher, Speaker dimension: 2 std lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/male_intensity_S_-2_C_1.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/female_intensity_S_-2_C_1.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>Content dimension: 2 std lower, Speaker dimension: 2 std higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/male_intensity_S_2_C_-2.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/female_intensity_S_2_C_-2.wav"></audio>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <br>
+
+    <h3>F2 modification</h3>
+
+    <table>
+        <tbody>   
+        <tr>
+            <td></td>
+            <td>Male Speaker</td>
+            <td>Female Speaker</td>
+        </tr>   
+        <tr>
+            <td>Original utterance</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/male_F2_S_0_C_0.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/female_F2_S_0_C_0.wav"></audio>
+            </td>
+        </tr>   
+        <tr>
+            <td>Content dimension: 2 std higher, Speaker dimension: 1 std higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/male_F2_S_1_C_2.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/female_F2_S_1_C_2.wav"></audio>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Content dimension: 1 std higher, Speaker dimension: 2 std lower</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/male_F2_S_-2_C_1.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/female_F2_S_-2_C_1.wav"></audio>
+            </td>
+        </tr>
+        <tr>
+            <td>Content dimension: 2 std lower, Speaker dimension: 2 std higher</td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/male_F2_S_2_C_-2.wav"></audio>
+            </td>
+            <td>
+                <audio class="audio_smaller" controls controlsList="nodownload noplaybackrate" preload="metadata" src="wavs/Simultaneous/female_F2_S_2_C_-2.wav"></audio>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+</body>
+
+</html>
